@@ -106,7 +106,7 @@ test-watch: ## Executa testes em modo watch
 audit: ## Auditoria de segurança: segredos (gitleaks) + dependências da stack; falha se faltar ferramenta (Ex: make audit TARGET=/caminho/repo)
 	@set -e; cd "$(TARGET)"; \
 	command -v gitleaks >/dev/null 2>&1 || { echo "gitleaks ausente: rode 'mise install' (versão fixada em mise.toml)"; exit 2; }; \
-	gitleaks dir . --redact --no-banner; \
+	if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then gitleaks git . --redact --no-banner; else gitleaks dir . --redact --no-banner; fi; \
 	if [ -f package-lock.json ]; then npm audit --audit-level=high; fi; \
 	if [ -f pnpm-lock.yaml ]; then pnpm audit --audit-level high; fi; \
 	if [ -f requirements.txt ] || [ -f pyproject.toml ]; then \
