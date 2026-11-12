@@ -36,6 +36,8 @@ const SCRIPTS_TO_COPY = [
   'agent-pulse.mjs',
   'agent-pulse-hook.sh',
 ];
+// DevSecOps baseline: secret-scan config and the CI security gate (no-clobber).
+const SECURITY_FILES = ['.gitleaks.toml', '.gitleaksignore', '.github/workflows/security.yml'];
 const GOVERNANCE_TARGETS = [
   'audit', 'verify',
   'board', 'backlog-browser', 'board-all', 'board-status', 'board-stop',
@@ -518,6 +520,9 @@ function syncScripts(opts) {
   }
   copyNoClobber(path.join(STARTER_ROOT, 'server.mjs'), path.join(opts.targetDir, 'server.mjs'), opts);
   copyNoClobber(path.join(STARTER_ROOT, 'mise.toml'), path.join(opts.targetDir, 'mise.toml'), opts);
+  for (const file of SECURITY_FILES) {
+    copyNoClobber(path.join(STARTER_ROOT, file), path.join(opts.targetDir, file), opts);
+  }
 }
 
 function syncVsCodeExtensions(opts) {

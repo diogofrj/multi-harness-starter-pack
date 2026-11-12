@@ -1,0 +1,20 @@
+# Secret scanning config (make audit, CI security workflow).
+# Default gitleaks rules plus project-specific ones. Accepted findings go by
+# fingerprint in .gitleaksignore, never by a broad rule or path allowlist.
+title = "[CUSTOMIZE] project name"
+
+[extend]
+useDefault = true
+
+# Add a rule when a provider's token format is missed by the defaults, e.g.:
+# [[rules]]
+# id = "cloudflare-account-token"
+# description = "Cloudflare account API token (cfat_)"
+# regex = '''\bcfat_[A-Za-z0-9]{40,}\b'''
+# keywords = ["cfat_"]
+
+# Path allowlist only for fixtures that are fake on purpose (e.g. a secret
+# detector's own tests). Keep it narrow and say why.
+# [allowlist]
+# description = "Secret detector fixtures: fake values on purpose"
+# paths = ['''^tests/fixtures/secrets\.test\.ts$''']

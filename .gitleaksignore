@@ -1,0 +1,8 @@
+# Accepted gitleaks findings, one fingerprint per line: commit:file:rule:line
+# (copy it from the scan output). A new occurrence of the same value, or the
+# same value on another line, fails again. Every entry needs a comment with
+# the reason; a real leaked secret is rotated first, then accepted here.
+#
+# Example:
+# # False positive: example idempotency key in a contract fixture.
+# 0566f6af4894b66a07007e62c9d5df64389811e8:contracts/fixtures/example.json:generic-api-key:202

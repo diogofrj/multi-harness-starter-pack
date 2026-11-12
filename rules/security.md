@@ -27,7 +27,10 @@
 
 - Confirm a suggested package exists in the official registry before installing it (slopsquatting / typosquatting)
 - Check reputation, maintenance and known vulnerabilities; run a vulnerability scanner before release
-- Pin versions; justify every new dependency
+- Pin exact versions (lockfile committed); justify every new dependency
+- Wait a minimum release age before installing a fresh version (e.g. pnpm `minimumReleaseAge`); a just-published release is the typical supply-chain attack window
+- Deny install scripts by default (e.g. pnpm `allowBuilds`); each exception is an explicit, commented decision
+- A vulnerable transitive dependency is fixed by bumping its parent or pinning the patched version explicitly (direct dependency or override), never by ignoring the advisory
 
 ## 5. Backend validation (Red Flag)
 
@@ -55,11 +58,14 @@
 
 - Keep static analysis and secret scanning running while coding (e.g. Semgrep, CodeQL, Gitleaks, TruffleHog) via IDE extensions and pre-commit hooks
 - The repo hooks (`block-secrets.sh`, `pre-commit-secrets.sh`) are a floor, not the whole control
+- CI runs the same gate (`.github/workflows/security.yml`: gitleaks over the full history plus the dependency audit); actions pinned by commit SHA, read-only token
+- Secret-scan exceptions go by fingerprint in `.gitleaksignore` with the reason; provider token formats the defaults miss become rules in `.gitleaks.toml`
 
 ## 10. Security from the start
 
 - Capture security requirements in the spec (`/spec`) and threat-model new attack surface (`docs/security/threats/`) before building
 - Put security validation in the wave plan, not at the end
+- A change to the authentication surface (route, provider, credential, cookie, TTL or rate limit) updates the threat model in the same PR
 
 ## 11. Least privilege
 

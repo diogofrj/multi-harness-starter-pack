@@ -1,0 +1,29 @@
+# Security gate: gitleaks over the full git history plus the stack's dependency
+# audit, both through `make audit` so CI and local runs are the same command.
+# Actions pinned by commit SHA; tool versions come from mise.toml.
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install pinned tools (mise.toml)
+        uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+
+      - name: Secrets and dependency audit
+        run: make audit

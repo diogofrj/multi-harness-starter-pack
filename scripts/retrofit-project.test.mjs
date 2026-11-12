@@ -27,6 +27,7 @@ const ORIGINAL = {
   '.claude/skills/security-check/SKILL.md': '---\nname: security-check\n---\nversão do projeto\n',
   'Makefile': 'ci: ## gate do projeto\n\t@echo ci\n\naudit: ## auditoria própria\n\t@echo own audit\n',
   'backlog/config.yml': 'project_name: "fixture"\n',
+  '.gitleaksignore': '# fingerprints do projeto\n',
 };
 
 function makeFixture(files = ORIGINAL) {
@@ -164,4 +165,13 @@ test('CLAUDE.md gerado descreve a stack real, sem repetir o mesmo valor', async 
   assert.match(claude, /^- \*\*Backend:\*\* Node\.js \+ TypeScript$/m);
   assert.match(claude, /^- \*\*Frontend:\*\* Next\.js$/m);
   assert.match(claude, /^- \*\*Banco \/ Infra:\*\* PostgreSQL \+ Drizzle$/m);
+});
+
+test('instala a baseline DevSecOps sem sobrescrever a do projeto', async () => {
+  const dir = makeFixture();
+  await retrofit(dir);
+  const read = (rel) => fs.readFileSync(path.join(dir, rel), 'utf8');
+  assert.match(read('.gitleaks.toml'), /useDefault = true/);
+  assert.match(read('.github/workflows/security.yml'), /run: make audit/);
+  assert.equal(read('.gitleaksignore'), ORIGINAL['.gitleaksignore']);
 });
