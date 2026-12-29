@@ -102,3 +102,20 @@ A integração com Fulltech Memory é um acelerador opcional. Consulte `docs/ful
 - **Dependências:** Novas bibliotecas exigem justificativa, verificação de reputação e ausência de vulnerabilidades conhecidas.
 - **Tipagem Estrita:** TypeScript não usa `any` sem justificativa técnica formal.
 - **Revisão de Segurança:** Validação obrigatória no backend, queries parametrizadas (Prepared Statements), proteção contra IDOR/BOLA e rate limiting em endpoints críticos.
+
+<!-- fulltech-governance:start -->
+## Governança Fulltech (starter pack)
+- Skills do starter pack em `.claude/skills/`, espelhadas em `.agents/skills/` para os outros harnesses.
+- Segurança: regras em `rules/security.md`; `make audit` roda gitleaks e a auditoria de dependências da stack.
+- `make verify` roda o gate do projeto (`ci` se existir, senão `test`) e o `audit`. Verde só com os dois executados.
+- Falso positivo do scanner: registrar a exceção no arquivo de configuração da ferramenta (ex.: `.gitleaksignore`) com motivo. Nunca reescrever código só para calar o scanner.
+- Backlog.md sempre pelo CLI `backlog`; board em `make board` e `make backlog-browser`.
+
+## Mapa de documentos
+Cada papel tem um único lugar; não crie arquivo paralelo (HANDOVER, ROADMAP, DECISIONS, DIFFS).
+- Limites que a IA não ultrapassa e regra de dependências: `CONSTRAINTS.md` (ler antes de editar).
+- Modelo mental, componentes e fluxos: `docs/ARCHITECTURE.md`.
+- Decisões: `docs/adr/` ou `backlog decision`. Hand-off: `NOTES.md`. Roadmap e bugs: Backlog.md.
+- Verificação: `make verify`. Rollback: `RUNBOOK.md`. Variáveis: `.env.example`. Histórico: `git log` e PRs.
+- Modelo ou ferramenta usada: trailer do commit, quando o repositório permitir.
+<!-- fulltech-governance:end -->

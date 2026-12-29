@@ -63,6 +63,7 @@ async function prompt(question, defaultValue = '') {
 
 const IGNORE_PATTERNS = [
   /^\.git(\/|$)/,
+  /^templates(\/|$)/,
   /^node_modules(\/|$)/,
   /^backlog\/tasks\/.+/,
   /^\.devtool(\/|$)/,
@@ -153,6 +154,11 @@ async function main() {
   console.log('⚙️  Copiando estrutura limpa do starter pack...');
   copyRecursive(STARTER_ROOT, destPath);
 
+  for (const [template, dest] of [['CONSTRAINTS.md', 'CONSTRAINTS.md'], ['ARCHITECTURE.md', 'docs/ARCHITECTURE.md']]) {
+    fs.mkdirSync(path.dirname(path.join(destPath, dest)), { recursive: true });
+    fs.copyFileSync(path.join(STARTER_ROOT, 'templates', 'governance', template), path.join(destPath, dest));
+  }
+
   console.log('📝 Customizando entrypoints e metadados...');
   const textReplacements = [
     ['multi-harness-starter-pack', options.name],
@@ -171,6 +177,8 @@ async function main() {
     path.join(destPath, 'package.json'),
     path.join(destPath, 'README.md'),
     path.join(destPath, 'NOTES.md'),
+    path.join(destPath, 'CONSTRAINTS.md'),
+    path.join(destPath, 'docs/ARCHITECTURE.md'),
   ];
 
   for (const file of targetFiles) {

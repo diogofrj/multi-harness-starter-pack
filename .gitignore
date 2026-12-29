@@ -53,3 +53,6 @@ env/
 .DS_Store
 Thumbs.db
 *.log
+
+# Worktrees de agentes
+.claude/worktrees/

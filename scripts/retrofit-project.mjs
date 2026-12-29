@@ -38,6 +38,11 @@ const SCRIPTS_TO_COPY = [
 ];
 // DevSecOps baseline: secret-scan config and the CI security gate (no-clobber).
 const SECURITY_FILES = ['.gitleaks.toml', '.gitleaksignore', '.github/workflows/security.yml'];
+// Templates live outside the starter's own docs and never overwrite a project file, even with --force.
+const GOVERNANCE_DOCS = [
+  ['CONSTRAINTS.md', 'CONSTRAINTS.md'],
+  ['ARCHITECTURE.md', 'docs/ARCHITECTURE.md'],
+];
 const GOVERNANCE_TARGETS = [
   'audit', 'verify',
   'board', 'backlog-browser', 'board-all', 'board-status', 'board-stop',
@@ -274,6 +279,14 @@ const AGENTS_BLOCK = `
 - \`make verify\` roda o gate do projeto (\`ci\` se existir, senão \`test\`) e o \`audit\`. Verde só com os dois executados.
 - Falso positivo do scanner: registrar a exceção no arquivo de configuração da ferramenta (ex.: \`.gitleaksignore\`) com motivo. Nunca reescrever código só para calar o scanner.
 - Backlog.md sempre pelo CLI \`backlog\`; board em \`make board\` e \`make backlog-browser\`.
+
+## Mapa de documentos
+Cada papel tem um único lugar; não crie arquivo paralelo (HANDOVER, ROADMAP, DECISIONS, DIFFS).
+- Limites que a IA não ultrapassa e regra de dependências: \`CONSTRAINTS.md\` (ler antes de editar).
+- Modelo mental, componentes e fluxos: \`docs/ARCHITECTURE.md\`.
+- Decisões: \`docs/adr/\` ou \`backlog decision\`. Hand-off: \`NOTES.md\`. Roadmap e bugs: Backlog.md.
+- Verificação: \`make verify\`. Rollback: \`RUNBOOK.md\`. Variáveis: \`.env.example\`. Histórico: \`git log\` e PRs.
+- Modelo ou ferramenta usada: trailer do commit, quando o repositório permitir.
 `;
 
 const NOTES_BLOCK = `
@@ -311,6 +324,15 @@ function syncContracts(meta, opts) {
     path.join(opts.targetDir, '.github', 'copilot-instructions.md'),
     opts,
   );
+}
+
+function syncGovernanceDocs(meta, opts) {
+  for (const [template, dest] of GOVERNANCE_DOCS) {
+    const content = fs.readFileSync(path.join(STARTER_ROOT, 'templates', 'governance', template), 'utf8');
+    const target = path.join(opts.targetDir, dest);
+    if (fs.existsSync(target)) report.preserved.push(dest);
+    else writeNoClobber(renderTemplate(content, meta), target, opts);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -583,6 +605,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (opts.force) console.log('⚠️  --force: arquivos existentes diferentes serão sobrescritos.');
 
   syncContracts(meta, opts);
+  syncGovernanceDocs(meta, opts);
   copyDirNoClobber(path.join(STARTER_ROOT, '.claude', 'hooks'), path.join(targetDir, '.claude', 'hooks'), opts);
   syncSettings(opts);
   copyDirNoClobber(path.join(STARTER_ROOT, 'rules'), path.join(targetDir, 'rules'), opts);
