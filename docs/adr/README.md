@@ -9,6 +9,7 @@ described by Michael Nygard. The ADR process itself is established in
 | #    | Title                                                                | Status   |
 |------|----------------------------------------------------------------------|----------|
 | 0001 | [Record architecture decisions](0001-record-architecture-decisions.md) | Accepted |
+| 0002 | [Cada papel de governança tem um único lugar](0002-governance-documents-one-place-per-role.md) | Accepted |
 
 ## Adding a new ADR
 
