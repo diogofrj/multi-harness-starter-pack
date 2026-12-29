@@ -11,6 +11,7 @@ Guia prático e índice de referência de tudo o que este repositório oferece, 
 3. [Catálogo de Comandos do Makefile](#3-catálogo-de-comandos-do-makefile)
 4. [Catálogo de Skills & Agentes](#4-catálogo-de-skills--agentes)
 5. [Fluxos Rápidos de Uso (Cheat Sheet)](#5-fluxos-rápidos-de-uso-cheat-sheet)
+6. [Rollback](#6-rollback)
 
 ---
 
@@ -177,3 +178,13 @@ make retrofit TARGET=../meu-repo-legado
 - **Extensão VS Code / Cursor:**
   - Instale a extensão oficial recomendada: `ysamlan.vscode-backlog-md` para visualizar e editar o quadro direto na IDE.
 
+---
+
+## 6. Rollback
+
+Só entram passos que já foram executados e conferidos. No starter pack e em projeto novo:
+
+- **Código:** `git revert <commit>` por PR; nunca reescrever a `main`.
+- **Deploy:** [CUSTOMIZE] como voltar à versão anterior e quanto tempo isso leva.
+- **Banco:** [CUSTOMIZE] como restaurar, até que ponto no tempo, e o que se perde.
+- **Irreversível:** [CUSTOMIZE] o que não tem volta (e-mail enviado, cobrança, dado apagado).

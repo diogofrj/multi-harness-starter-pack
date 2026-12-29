@@ -1,6 +1,7 @@
 // Testes do motor de retrofit: nada do projeto alvo pode ser destruído e rodar duas vezes não muda nada.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -174,4 +175,42 @@ test('instala a baseline DevSecOps sem sobrescrever a do projeto', async () => {
   assert.match(read('.gitleaks.toml'), /useDefault = true/);
   assert.match(read('.github/workflows/security.yml'), /run: make audit/);
   assert.equal(read('.gitleaksignore'), ORIGINAL['.gitleaksignore']);
+});
+
+test('cria CONSTRAINTS.md e docs/ARCHITECTURE.md sem sobrescrever os do projeto', async () => {
+  const dir = makeFixture({ ...ORIGINAL, 'docs/ARCHITECTURE.md': '# Arquitetura própria\n' });
+  await retrofit(dir);
+  const read = (rel) => fs.readFileSync(path.join(dir, rel), 'utf8');
+
+  assert.match(read('CONSTRAINTS.md'), /^# CONSTRAINTS\.md — fixture-app/);
+  assert.equal(read('docs/ARCHITECTURE.md'), '# Arquitetura própria\n');
+  assert.match(read('AGENTS.md'), /## Mapa de documentos/);
+});
+
+test('repo sem AGENTS.md recebe o mapa uma única vez, mesmo rodando duas vezes', async () => {
+  const dir = makeFixture({ 'package.json': ORIGINAL['package.json'] });
+  await retrofit(dir);
+  const first = snapshot(dir);
+  await retrofit(dir);
+
+  assert.deepEqual(snapshot(dir), first);
+  assert.equal(first['AGENTS.md'].split('## Mapa de documentos').length - 1, 1);
+  for (const section of ['## Modelo mental', '## Componentes e dados', '## Fluxos']) {
+    assert.ok(first['docs/ARCHITECTURE.md'].includes(section), section);
+  }
+});
+
+test('projeto novo nasce com os documentos de governança', () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'init-fixture-'));
+  const dest = path.join(parent, 'novo-app');
+  execFileSync(process.execPath, [
+    path.join(import.meta.dirname, 'init-project.mjs'),
+    '--non-interactive', '--name', 'novo-app', '--dest', dest,
+  ], { stdio: 'ignore' });
+  const read = (rel) => fs.readFileSync(path.join(dest, rel), 'utf8');
+
+  assert.match(read('CONSTRAINTS.md'), /^# CONSTRAINTS\.md — novo-app/);
+  assert.match(read('docs/ARCHITECTURE.md'), /## Modelo mental/);
+  assert.match(read('AGENTS.md'), /## Mapa de documentos/);
+  assert.ok(!fs.existsSync(path.join(dest, 'templates')));
 });
